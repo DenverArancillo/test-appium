@@ -43,3 +43,24 @@ https://developer.android.com/reference/androidx/test/uiautomator/UiSelector
 2. Set the `maxInstances` to the amount of appium servers running
 3. Set X number of capabilities inside wdio.conf, each with one of the appium port numbers
 4. Set the udid of each capability to connect to a device
+
+# How to inspect element on iOS
+https://medium.com/@zorozeri/inspecting-ios-apps-element-with-appium-appium-inspector-1c1e2643af20
+
+# Cross platform selector guides
+
+https://mastersoftwaretesting.com/automation-academy/mobile-automation/appium-complete-guide
+
+https://webdriver.io/docs/mcp/selectors#web-selectors
+
+https://webdriver.io/docs/selectors#accessibility-id
+
+# Reporter
+
+Current wdio version = v9
+
+HTML reporter for v9
+https://www.npmjs.com/package/wdio-html-nice-reporter
+
+HTML reporter for v10
+https://webdriver.io/docs/html-reporter
