@@ -3,7 +3,7 @@
 import { JSONReporter, HTMLReportGenerator } from 'wdio-json-html-reporter'
 
 const hooks = {
-	    //
+    //
     // =====
     // Hooks
     // =====
