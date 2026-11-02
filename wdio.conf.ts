@@ -1,10 +1,14 @@
-import { fileURLToPath } from 'url'
+import { loadEnvFile } from 'node:process'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
 import { hooks, getProcessEnv } from './config'
 
 // The package does not currently ship TypeScript declarations.
 // @ts-expect-error Missing declaration file for wdio-json-html-reporter.
 import { JSONReporter } from 'wdio-json-html-reporter'
+
+loadEnvFile('./.env')
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
@@ -73,13 +77,13 @@ export const config: WebdriverIO.Config = {
             'appium:app': resolvedPath,
             'appium:udid': 'emulator-5554'
         },
-        // {
-        //     port: 4724,
-        //     platformName: 'Android',
-        //     'appium:automationName': 'UiAutomator2',
-        //     'appium:app': resolvedPath,
-        //     'appium:udid': 'emulator-5556'
-        // }
+        {
+            port: 4724,
+            platformName: 'Android',
+            'appium:automationName': 'UiAutomator2',
+            'appium:app': resolvedPath,
+            'appium:udid': 'emulator-5556'
+        }
     ],
 
     //
@@ -204,7 +208,7 @@ export const config: WebdriverIO.Config = {
         // <boolean> fail if there are any undefined or pending steps
         strict: false,
         // <string> (expression) only execute the features or scenarios with tags matching the expression
-        tagExpression: '',
+        tags: getProcessEnv('TAGS'),
         // <number> timeout for step definitions
         timeout: 60000,
         // <boolean> Enable this config to treat undefined definitions as warnings.
