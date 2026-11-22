@@ -13,7 +13,7 @@
             "@wdio/appium-service",
             "@wdio/cucumber-framework",
             "@wdio/globals/types",
-            "@wdio/shared-store-service"
+            "wdio-cucumberjs-json-reporter"
         ],
         "skipLibCheck": true,
         "noEmit": true,
