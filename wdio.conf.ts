@@ -3,16 +3,17 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { hooks, getProcessEnv } from './config'
+import { type Metadata } from 'multiple-cucumber-html-reporter'
 
-// The package does not currently ship TypeScript declarations.
-// @ts-expect-error Missing declaration file for wdio-json-html-reporter.
-import { JSONReporter } from 'wdio-json-html-reporter'
+// // The package does not currently ship TypeScript declarations.
+// // @ts-expect-error Missing declaration file for wdio-json-html-reporter.
+// import { JSONReporter } from 'wdio-json-html-reporter'
 
 loadEnvFile('./.env')
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
-const resolvedPath = path.join(__dirname, 'app-release.apk')
+const resolvedPath = path.join(__dirname, 'android-app.apk')
 
 export const config: WebdriverIO.Config = {
     ...hooks,
@@ -73,17 +74,39 @@ export const config: WebdriverIO.Config = {
         {
             port: 4723,
             platformName: 'Android',
-            'appium:automationName': 'UiAutomator2',
+            'appium:platformVersion': '15',
+            'appium:deviceName': 'Pixel 9',
             'appium:app': resolvedPath,
-            'appium:udid': 'emulator-5554'
-        },
+            'appium:udid': 'emulator-5556',
+            'appium:automationName': 'UiAutomator2',
+            'appium:appActivity': 'com.saucelabs.mydemoapp.android.view.activities.SplashActivity',
+            'appium:appWaitActivity': 'com.saucelabs.mydemoapp.android.view.activities.SplashActivity,com.saucelabs.mydemoapp.android.view.activities.MainActivity',
+            'cjson:metadata': {
+                device: 'Pixel 9',
+                platform: {
+                    name: 'Android',
+                    version: '15',
+                },
+                executionPlatform: 'local',
+            }
+        } as WebdriverIO.Capabilities & { 'cjson:metadata': Metadata },
         {
             port: 4724,
-            platformName: 'Android',
-            'appium:automationName': 'UiAutomator2',
-            'appium:app': resolvedPath,
-            'appium:udid': 'emulator-5556'
-        }
+            platformName: 'iOS',
+            'appium:platformVersion': '26.3',
+            'appium:deviceName': 'iPhone 17',
+            'appium:bundleId': 'com.saucelabs.mydemo.app.ios',
+            'appium:udid': '380BF13E-B353-4115-8908-FC4714D81ECE',
+            'appium:automationName': 'XCUITest',
+            'cjson:metadata': {
+                device: 'iPhone 17',
+                platform: {
+                    name: 'iOS',
+                    version: '26.3',
+                },
+                executionPlatform: 'local',
+            }
+        } as WebdriverIO.Capabilities & { 'cjson:metadata': Metadata },
     ],
 
     //
@@ -162,9 +185,8 @@ export const config: WebdriverIO.Config = {
     reporters: [
         'spec',
         'video',
-        [JSONReporter, { 
-            outputFile: './reports/test-results.json', 
-            screenshotOption: 'OnFailure' 
+        ['cucumberjs-json', {
+            jsonFolder: './reports/json/',
         }]
     ],
     // reporters: [
@@ -212,6 +234,8 @@ export const config: WebdriverIO.Config = {
         // <number> timeout for step definitions
         timeout: 60000,
         // <boolean> Enable this config to treat undefined definitions as warnings.
-        ignoreUndefinedDefinitions: false
+        ignoreUndefinedDefinitions: false,
+        parallelMode: 'contexts',
+        maxParallelContexts: 2
     }
 }
