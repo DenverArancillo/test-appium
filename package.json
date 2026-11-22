@@ -11,6 +11,8 @@
     "@wdio/spec-reporter": "^9.31.2",
     "appium-uiautomator2-driver": "^8.6.4",
     "expect-webdriverio": "^6.0.10",
+    "multiple-cucumber-html-reporter": "^4.5.0",
+    "wdio-cucumberjs-json-reporter": "^6.0.1",
     "wdio-json-html-reporter": "^1.5.14",
     "wdio-video-reporter": "^6.2.0",
     "wdio-wait-for": "^3.1.1"
