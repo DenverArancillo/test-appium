@@ -1,6 +1,9 @@
-// The package does not currently ship TypeScript declarations.
-// @ts-expect-error Missing declaration file for wdio-json-html-reporter.
-import { JSONReporter, HTMLReportGenerator } from 'wdio-json-html-reporter'
+// // The package does not currently ship TypeScript declarations.
+// // @ts-expect-error Missing declaration file for wdio-json-html-reporter.
+// import { JSONReporter, HTMLReportGenerator } from 'wdio-json-html-reporter'
+
+import fs from 'node:fs/promises'
+import { generate } from 'multiple-cucumber-html-reporter'
 
 const hooks = {
     //
@@ -16,8 +19,10 @@ const hooks = {
      * @param {object} config wdio configuration object
      * @param {Array.<Object>} capabilities list of capabilities details
      */
-    // onPrepare: function (config, capabilities) {
-    // },
+    // @ts-ignore
+    onPrepare: function (config, capabilities) {
+        return fs.rm('./results/', { recursive: true, force: true });
+    },
     /**
      * Gets executed before a worker process is spawned and can be used to initialize specific service
      * for that worker as well as modify runtime environments in an async fashion.
@@ -159,17 +164,16 @@ const hooks = {
      * @param {<Object>} results object containing test results
      */
     onComplete: async function() {
-        const outputFilePath = './reports/test-report.html';
-        const jsonFolder = './reports'; // Directory where JSON reports are saved
-
-        // If you want to include historical data, specify the history JSON file path here.
-        const historyFile = './reports/history.json'; // Optional
-
-        // Optionally, generate aggregated history data before generating the HTML report.
-        // JSONReporter.generateAggregateHistory({ reportPaths: jsonFolder, historyPath: historyFile });
-
-        const reportGenerator = new HTMLReportGenerator(outputFilePath, historyFile);
-        await reportGenerator.convertJSONFolderToHTML(jsonFolder);
+        // Generate the report when all tests are done. Return the promise:
+        // without it, WebdriverIO can exit before the report is written
+        await generate({
+            // Required
+            // This part needs to be the same path where you store the JSON files
+            // default = '.tmp/json/'
+            jsonDir: './reports/json/',
+            reportPath: './reports/html-report/'
+            // for more options see https://multiple-cucumber-html-reporter.com/docs/options
+        })
     },
     /**
     * Gets executed when a refresh happens.
