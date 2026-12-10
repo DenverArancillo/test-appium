@@ -96,7 +96,7 @@ export const config: WebdriverIO.Config = {
             'appium:platformVersion': '26.3',
             'appium:deviceName': 'iPhone 17',
             'appium:bundleId': 'com.saucelabs.mydemo.app.ios',
-            'appium:udid': '380BF13E-B353-4115-8908-FC4714D81ECE',
+            'appium:udid': '43737BCB-FADA-4437-AB53-32491497CAD9',
             'appium:automationName': 'XCUITest',
             'cjson:metadata': {
                 device: 'iPhone 17',
@@ -184,7 +184,11 @@ export const config: WebdriverIO.Config = {
     // see also: https://webdriver.io/docs/dot-reporter
     reporters: [
         'spec',
-        'video',
+        ['video', {
+            saveAllVideos: false,       // If true, also saves videos for successful test cases
+            videoSlowdownMultiplier: 3, // Higher to get slower videos, lower for faster videos [Value 1-100]
+            outputDir: './reports/videos/',
+        }],
         ['cucumberjs-json', {
             jsonFolder: './reports/json/',
         }]
