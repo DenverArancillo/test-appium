@@ -1,7 +1,28 @@
-class ProductsPage {
+import { SelectorMap } from '../../types/common'
+import Utils from '../../utils/Utils'
 
-	public async verifyAppTitle(): Promise<void> {
+class ProductsPage extends Utils {
+	private readonly selectors: SelectorMap = {
+		title: {
+			default: '~title'
+		}
+	}
 
+	/**
+	 * Get the selector value from the provided selector map based on the given selector name.
+	 */
+	private getSelectorName(selectorName: string): string {
+		return this.getSelectorNameFromObject(this.selectors, selectorName)
+	}
+
+	/**
+	 * Verify that the products page elements are displayed correctly.
+	 */
+	public async verifyProductsPageElements(): Promise<void> {
+		let titleSelector = $(this.getSelectorName('title'))
+
+		await expect.soft(titleSelector).toBeDisplayed()
+		expect.assertSoftFailures()
 	}
 
 	// static async verifyWelcomePage(pageNumber: number) {
