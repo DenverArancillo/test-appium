@@ -18,6 +18,7 @@
     "wdio-wait-for": "^3.1.1"
   },
   "scripts": {
-    "wdio": "wdio run ./wdio.conf.ts"
+    "wdio": "wdio run ./wdio.conf.ts",
+    "compare:screenshots": "docker build -q -t screenshot-compare docker/screenshot-compare && docker run --rm --user \"$(id -u):$(id -g)\" -v \"$PWD:/work\" screenshot-compare"
   }
 }
