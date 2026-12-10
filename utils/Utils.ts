@@ -3,14 +3,9 @@ import type { SelectorMap, ExpandedCapabilities, DeviceTypes } from '../types/co
 class Utils {
 
 	/**
-	 * Get the selector value from the provided selector map based on the given selector name.
+	 * Get the device type (android or ios) from the capabilities metadata.
 	 */
-	public getSelectorNameFromObject(selectorMap: SelectorMap, selectorName: string): string {
-		let selectorValue = selectorMap[selectorName]
-		if (!selectorValue) {
-			throw new Error(`Selector name "${selectorName}" not found in the provided selector map.`)
-		}
-
+	public getDeviceType(): DeviceTypes {
 		let expandedCapabilities: ExpandedCapabilities = browser.capabilities
 		let metadata = expandedCapabilities['cjson:metadata']
 
@@ -18,7 +13,19 @@ class Utils {
 			throw new Error('Platform information is missing in the capabilities metadata.')
 		}
 
-		let deviceType: DeviceTypes = metadata.platform.name.toLowerCase() as DeviceTypes
+		return metadata.platform.name.toLowerCase() as DeviceTypes
+	}
+
+	/**
+	 * Get the selector value from the provided selector map based on the given selector name.
+	 */
+	public getSelectorNameFromObject(selectorMap: SelectorMap, selectorName: string): string {
+		let deviceType = this.getDeviceType()
+
+		let selectorValue = selectorMap[selectorName]	
+		if (!selectorValue) {
+			throw new Error(`Selector name "${selectorName}" not found in the provided selector map.`)
+		}
 
 		// if no platform is specified, get the default property
 		let value = selectorValue[deviceType] || selectorValue.default

@@ -12,4 +12,4 @@ export interface ExpandedCapabilities extends WebdriverIO.Capabilities {
 	'cjson:metadata'?: Metadata
 }
 
-export type DeviceTypes = 'android' | 'ios' | 'default'
+export type DeviceTypes = 'android' | 'ios'
