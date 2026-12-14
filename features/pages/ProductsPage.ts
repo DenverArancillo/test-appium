@@ -3,8 +3,49 @@ import Utils from '../../utils/Utils'
 
 class ProductsPage extends Utils {
 	private readonly selectors: SelectorMap = {
+		// Android + iOS: same selector on both platforms
 		title: {
 			default: '~title'
+		},
+
+		// Android + iOS: product card elements (match every card, use $$ or .instance(n))
+		productImage: {
+			default: '~Product Image'
+		},
+		productName: {
+			android: '~Product Title',
+			ios: '~Product Name'
+		},
+		productPrice: {
+			default: '~Product Price'
+		},
+
+		// Android + iOS: product list container
+		productList: {
+			android: '~Displays all products of catalog',
+			ios: '~Catalog-screen'
+		},
+
+		// Android + iOS: every rating star icon, filled or empty
+		productStar: {
+			android: 'android=new UiSelector().resourceIdMatches(".*:id/start[1-5]IV")',
+			ios: '-ios predicate string:name IN {"StarSelected Icons", "StarUnSelected Icons"}'
+		},
+
+		// Android only: no iOS equivalent
+		androidScrollView: {
+			android: '~Scrollview manages views in given screen size'
+		},
+
+		// iOS only: no Android equivalent
+		iosProductItem: {
+			ios: '-ios class chain:**/XCUIElementTypeOther[`name == "ProductItem"`]'
+		},
+		iosProductStarSelected: {
+			ios: '~StarSelected Icons'
+		},
+		iosProductStarUnselected: {
+			ios: '~StarUnSelected Icons'
 		}
 	}
 
@@ -20,8 +61,31 @@ class ProductsPage extends Utils {
 	 */
 	public async verifyProductsPageElements(): Promise<void> {
 		let titleSelector = $(this.getSelectorName('title'))
+		let productListSelector = $(this.getSelectorName('productList'))
+		let productImageSelector = $(this.getSelectorName('productImage'))
+		let productNameSelector = $(this.getSelectorName('productName'))
+		let productPriceSelector = $(this.getSelectorName('productPrice'))
+		let productStarSelector = $(this.getSelectorName('productStar'))
 
 		await expect.soft(titleSelector).toBeDisplayed()
+		await expect.soft(productListSelector).toBeDisplayed()
+		await expect.soft(productImageSelector).toBeDisplayed()
+		await expect.soft(productNameSelector).toBeDisplayed()
+		await expect.soft(productPriceSelector).toBeDisplayed()
+		await expect.soft(productStarSelector).toBeDisplayed()
+
+		if (this.getDeviceType() === 'android') {
+			let androidScrollViewSelector = $(this.getSelectorName('androidScrollView'))
+
+			await expect.soft(androidScrollViewSelector).toBeDisplayed()
+		}
+
+		if (this.getDeviceType() === 'ios') {
+			let iosProductItemSelector = $(this.getSelectorName('iosProductItem'))
+
+			await expect.soft(iosProductItemSelector).toBeDisplayed()
+		}
+
 		expect.assertSoftFailures()
 	}
 
