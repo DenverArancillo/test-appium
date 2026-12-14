@@ -211,3 +211,62 @@ For Android, the capabilities in the sample above (`platformName`,
 
 # Running iOS test on simulator
 You need to install the app on the simulator device first before running the test, else it will fail
+
+# Comparing screenshots between Android and iOS
+
+## Process
+1. Start Appium (see "How to start appium") and open the app on both devices
+2. Go to the same page on both platforms, e.g. the Products page
+3. Take a screenshot on each platform (e.g. with the wdio MCP `get_screenshot` tool or `driver.saveScreenshot()`)
+4. Save them in `reports/screenshots/compare/` as `<page>-android.png` and `<page>-ios.png`
+```
+reports/screenshots/compare/products-android.png
+reports/screenshots/compare/products-ios.png
+```
+5. Make sure Docker Desktop is running, then build the side by side image
+```
+npm run compare:screenshots -- products
+```
+6. Open the result: `reports/screenshots/compare/products-compare.png`
+   - Android on the left, iOS on the right, each labelled at the top
+
+Note: `reports/` is in `.gitignore`, so the screenshots are not committed
+
+## How the Docker setup works
+
+Files are in `docker/screenshot-compare/`
+
+### Dockerfile
+- `FROM alpine:3.20`: small Linux base image
+- `apk add imagemagick font-dejavu`: ImageMagick joins the images, DejaVu is the font for the labels
+- Copies `compare.sh` into the image as the `compare-screenshots` command
+- `WORKDIR /work`: the project folder is mounted here when the container runs
+- `ENTRYPOINT ["compare-screenshots"]`: any argument after the image name is passed to the script, e.g. the page name
+
+### compare.sh
+1. Takes the page name as the first argument, e.g. `products`
+2. Looks for `<page>-android.png` and `<page>-ios.png` in `/work/reports/screenshots/compare`
+   (change the folder with the `COMPARE_DIR` env var)
+3. Stops with "Missing screenshot: ..." if either file is not there
+4. Runs ImageMagick (`magick`) on each screenshot:
+   - `-resize x2000`: scales both to the same height
+   - `-splice 0x100`: adds a white band on top for the label
+   - `-annotate`: writes "Android" or "iOS" in the band
+5. `+smush 40`: joins both images side by side with a 40px gap
+6. Saves `<page>-compare.png` in the same folder
+
+### npm script (package.json)
+```
+docker build -q -t screenshot-compare docker/screenshot-compare && docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" screenshot-compare
+```
+- `docker build -q -t screenshot-compare`: builds the image (cached after the first build, so it's quick)
+- `--rm`: deletes the container after it finishes
+- `--user "$(id -u):$(id -g)"`: runs as your user so the output file isn't owned by root
+- `-v "$PWD:/work"`: mounts the project folder so the container can read and write the screenshots
+- `-- <page>` after `npm run compare:screenshots` is added to the end of the command and becomes the script's argument
+
+### Running it without npm
+```
+docker build -t screenshot-compare docker/screenshot-compare
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/work" screenshot-compare products
+```
